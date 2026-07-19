@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Glossaire interactif — Définition d'ontologie (Studer et al., 1998)</title>
+<style>
+  :root{
+    --bg:#0f1419; --panel:#161d26; --panel2:#1c2530; --ink:#e6edf3;
+    --muted:#9aa7b4; --accent:#5b9dff; --accent2:#7ee0b8; --warn:#f0b872;
+    --line:#27313d; --code-bg:#0b1016; --code-ink:#cfe3ff;
+    --term1:#5b9dff; --term2:#7ee0b8; --term3:#f0b872; --term4:#c79bff; --term5:#ff8aa0;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;font-size:16px;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:1080px;margin:0 auto;padding:32px 22px 90px}
+  header.hero{border:1px solid var(--line);border-radius:16px;padding:30px 30px 26px;
+    background:linear-gradient(160deg,#1a2330,#141a23)}
+  .eyebrow{color:var(--accent);font-size:12px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;margin:0 0 10px}
+  h1{margin:0 0 8px;font-size:28px;line-height:1.25}
+  .quote{font-size:18px;color:var(--ink);border-left:3px solid var(--accent2);
+    padding:6px 0 6px 16px;margin:14px 0 0;font-style:italic}
+  .quote b{color:var(--accent2);font-style:normal}
+  .meta{color:var(--muted);font-size:13.5px;margin-top:14px}
+  .meta a{color:var(--accent);text-decoration:none}
+  .meta a:hover{text-decoration:underline}
+
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    margin:26px 0 4px;position:sticky;top:0;z-index:20;
+    background:var(--bg);padding:12px 0}
+  #search{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line);
+    color:var(--ink);border-radius:10px;padding:11px 14px;font-size:15px;outline:none}
+  #search:focus{border-color:var(--accent)}
+  .toggle{background:var(--panel2);border:1px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:10px 14px;font-size:13.5px;cursor:pointer;font-weight:600}
+  .toggle.active{background:var(--accent);color:#08121f;border-color:var(--accent)}
+  .toggle:hover{border-color:var(--accent)}
+
+  h2.section{font-size:20px;margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+  h2.section .bar{width:4px;height:20px;border-radius:3px;background:var(--accent)}
+
+  .table-card{overflow-x:auto;border:1px solid var(--line);border-radius:14px;
+    background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:920px;font-size:13.5px}
+  th,td{padding:12px 14px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:#11181f;color:var(--muted);font-size:12px;letter-spacing:.05em;
+    text-transform:uppercase;position:sticky;top:0}
+  tbody tr:hover{background:#19232f}
+  td.term{font-weight:700;white-space:nowrap}
+  td.term .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;
+    vertical-align:middle}
+  .risk{color:var(--warn)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:16px;margin-top:6px}
+  .card{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}
+  .card>summary{list-style:none;cursor:pointer;padding:18px 18px;display:flex;
+    align-items:center;gap:12px}
+  .card>summary::-webkit-details-marker{display:none}
+  .badge{width:34px;height:34px;border-radius:9px;display:flex;align-items:center;
+    justify-content:center;font-weight:800;font-size:15px;color:#08121f;flex-shrink:0}
+  .card h3{margin:0;font-size:16.5px}
+  .card .role{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .chev{margin-left:auto;color:var(--muted);transition:transform .2s}
+  .card[open] .chev{transform:rotate(90deg)}
+  .body{padding:0 18px 20px}
+  .body h4{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;
+    color:var(--muted);margin:18px 0 7px}
+  .body p{margin:0 0 8px}
+  .body ul{margin:6px 0 8px;padding-left:20px}
+  .body li{margin-bottom:5px}
+  pre{background:var(--code-bg);border:1px solid var(--line);border-radius:9px;
+    padding:13px 14px;overflow-x:auto;margin:6px 0 0;font-size:13px;line-height:1.55;
+    color:var(--code-ink);font-family:"SF Mono",Menlo,Consolas,monospace}
+  pre .c{color:#6c7a8a}
+  pre .k{color:var(--accent2)}
+  pre .p{color:var(--warn)}
+  pre .u{color:var(--accent)}
+  .pillrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+  .pill{font-size:11.5px;border:1px solid var(--line);border-radius:20px;
+    padding:3px 10px;color:var(--muted)}
+  .infer{background:#11202a;border-left:3px solid var(--accent2);border-radius:6px;
+    padding:9px 12px;font-size:13.5px;margin-top:8px}
+  .infer b{color:var(--accent2)}
+
+  .synth{border:1px solid var(--line);border-radius:14px;background:var(--panel);
+    padding:22px 24px;margin-top:8px}
+  .synth p{margin:0 0 12px}
+  .synth ul{margin:6px 0;padding-left:20px}
+  .synth li{margin-bottom:8px}
+  footer{color:var(--muted);font-size:12.5px;margin-top:34px;border-top:1px solid var(--line);padding-top:18px}
+  footer a{color:var(--accent);text-decoration:none}
+  footer a:hover{text-decoration:underline}
+  .hide{display:none}
+  @media(max-width:640px){.quote{font-size:16px}h1{font-size:23px}.toolbar{position:static}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <p class="eyebrow">Glossaire interactif · Ingénierie des connaissances</p>
+    <h1>Une ontologie est une « spécification formelle et explicite d'une conceptualisation partagée »</h1>
+    <p class="quote">« <b>An ontology is a formal, explicit specification of a shared conceptualization.</b> »</p>
+    <p class="meta">
+      Définition canonique proposée par <b>Rudi Studer, Richard Benjamins et Dieter Fensel</b> en 1998, qui fusionnent
+      celles de <b>Tom Gruber (1993)</b> et de <b>Pim Borst (1997)</b>
+      (<a href="https://iaoa.org/isc2012/docs/Guarino2009_What_is_an_Ontology.pdf" target="_blank">Guarino 2009, IAOA</a> ;
+      <a href="https://fr.wikipedia.org/wiki/Ontologie_(informatique)" target="_blank">Wikipédia — Ontologie (informatique)</a>).
+      Source originale : <i>Knowledge Engineering: Principles and Methods</i>, Data &amp; Knowledge Engineering, 25(1-2), 161-197
+      (<a href="https://iccl.inf.tu-dresden.de/w/images/0/09/Lecture-12.pdf" target="_blank">TU Dresden — cours KG/Ontologies</a>).
+    </p>
+  </header>
+
+  <div class="toolbar">
+    <input id="search" type="search" placeholder="🔎 Filtrer les fiches (ex. inférence, OWL, SQL, gouvernance…)" aria-label="Recherche">
+    <button class="toggle" id="codeToggle">Afficher les exemples RDF/OWL</button>
+  </div>
+
+  <h2 class="section"><span class="bar"></span>Tableau comparatif</h2>
+  <div class="table-card">
+    <table>
+      <thead>
+        <tr>
+          <th>Terme</th>
+          <th>Rôle dans la définition</th>
+          <th>Implication technique (RDF/OWL)</th>
+          <th>Écart avec un modèle classique (SQL / ER / UML)</th>
+          <th>Risque si absent</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="term"><span class="dot" style="background:var(--term1)"></span>Spécification</td>
+          <td>Produire un artefact encodé (un document/artéfact) qui rend la conceptualisation communicable et opérable.</td>
+          <td>Classes, propriétés, instances et axiomes déclarés en Turtle/OWL : <code>ex:Formation a owl:Class</code>.</td>
+          <td>Un schéma SQL <code>CREATE TABLE</code> spécifie le stockage, pas le sens. L'ontologie spécifie la <i>signification</i>.</td>
+          <td class="risk">Vision restée informelle ; non réutilisable ni exécutable par une machine.</td>
+        </tr>
+        <tr>
+          <td class="term"><span class="dot" style="background:var(--term2)"></span>Formelle</td>
+          <td>Langage à sémantique bien définie, lisible/traitable par machine, permettant l'inférence.</td>
+          <td>Axiomes logiques : <code>owl:TransitiveProperty</code>, <code>owl:disjointWith</code>, <code>owl:Restriction</code>.</td>
+          <td>SQL = hypothèse du monde fermé, contraintes d'intégrité. OWL = monde ouvert, raisonnement monotone.</td>
+          <td class="risk">Ambiguïtés humaines ; aucun raisonnement automatique possible.</td>
+        </tr>
+        <tr>
+          <td class="term"><span class="dot" style="background:var(--term3)"></span>Explicite</td>
+          <td>Rendre explicites les hypothèses implicites : types de concepts et contraintes d'usage.</td>
+          <td>Cardinalités qualifiées, domaines/ranges : <code>owl:someValuesFrom</code>, <code>owl:qualifiedCardinality</code>.</td>
+          <td>Un diagramme ER/UML repose sur conventions et documentation externe ; le sens est implicite.</td>
+          <td class="risk">Interprétations divergentes entre équipes ; intégrations fragiles.</td>
+        </tr>
+        <tr>
+          <td class="term"><span class="dot" style="background:var(--term4)"></span>Conceptualisation</td>
+          <td>Modèle abstrait d'un domaine : entités pertinentes, relations, contraintes, pour un but.</td>
+          <td>Vocabulaire de classes indépendant du stockage : <code>ex:Competence</code>, <code>ex:valide</code>, <code>ex:Module</code>.</td>
+          <td>Un schéma relationnel mélange niveau conceptuel et physique (tables, clés). L'ontologie reste abstraite.</td>
+          <td class="risk">Modèle collé à une app/silo ; non portable ni interopérable.</td>
+        </tr>
+        <tr>
+          <td class="term"><span class="dot" style="background:var(--term5)"></span>Partagée</td>
+          <td>Connaissances consensuelles acceptées par une communauté (et non privées à un individu).</td>
+          <td>URIs stables, <code>rdfs:label</code> multilingues, versioning, réutilisation de vocabulaires (ESCO, schema.org).</td>
+          <td>Un schéma SQL est généralement propriétaire à une application. L'ontologie vise l'interop et la réutilisation.</td>
+          <td class="risk">Babel de vocabulaires ; pas d'interopérabilité sémantique réelle.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p style="color:var(--muted);font-size:13px;margin-top:10px">
+    Domaine fil rouge de toutes les fiches : un catalogue de <b>formation / compétences</b>
+    (Formations, Modules, Compétences, Apprenants, Formateurs).
+  </p>
+
+  <h2 class="section"><span class="bar"></span>Fiches explicatives</h2>
+  <div class="grid" id="cards">
+
+    <!-- 1 SPÉCIFICATION -->
+    <details class="card" open data-tags="spécification artefact vocabulaire turtle owl:class create table sql">
+      <summary>
+        <span class="badge" style="background:var(--term1)">1</span>
+        <div><h3>Spécification</h3><div class="role">L'artefact encodé</div></div>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="body">
+        <h4>Définition détaillée</h4>
+        <p>« Spécification » désigne l'<b>artefact concret</b> qui matérialise la conceptualisation : un ensemble
+        déclaratif de définitions (classes, propriétés, instances, axiomes) écrit dans un langage de représentation
+        des connaissances. Ce n'est pas une simple documentation — c'est l'objet encodé qui rend le modèle communicable
+        entre agents humains et machines, et réutilisable.</p>
+        <h4>Exemple RDF/OWL</h4>
+        <pre><span class="c">@prefix ex: &lt;https://exemple.fr/onto#&gt; .</span>
+<span class="c">@prefix owl: &lt;http://www.w3.org/2002/07/owl#&gt; .</span>
+
+<span class="u">ex:Formation</span>   <span class="k">a owl:Class</span> ;
+               <span class="p">rdfs:label</span> "Formation"@fr .
+<span class="u">ex:enseigne</span>    <span class="k">a owl:ObjectProperty</span> ;
+               <span class="p">rdfs:domain</span> <span class="u">ex:Formateur</span> ;
+               <span class="p">rdfs:range</span>  <span class="u">ex:Module</span> .</pre>
+        <div class="infer"><b>Lecture :</b> l'ontologie <i>est</i> cet ensemble de triplets : elle spécifie formellement
+        que <code>enseigne</code> relie un Formateur à un Module, avec un label lisible.</div>
+        <h4>Comparaison modèle classique</h4>
+        <ul>
+          <li><b>SQL :</b> <code>CREATE TABLE Formation(...)</code> spécifie une structure de stockage, pas le <i>sens</i> des termes.</li>
+          <li><b>ER/UML :</b> diagramme graphique, souvent non exécutable tel quel.</li>
+          <li><b>Ontologie :</b> l'artefet <i>est</i> la spécification, directement interprétable par un moteur.</li>
+        </ul>
+        <h4>Implications organisationnelles</h4>
+        <div class="pillrow">
+          <span class="pill">Réutilisation transversale</span>
+          <span class="pill">Référentiel partagé</span>
+          <span class="pill">Documentation vivante</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- 2 FORMELLE -->
+    <details class="card" data-tags="formelle machine-readable inférence raisonnement owl:transitive owl:disjointwith restriction monde ouvert">
+      <summary>
+        <span class="badge" style="background:var(--term2)">2</span>
+        <div><h3>Formelle</h3><div class="role">Sémantique logique &amp; inférence</div></div>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="body">
+        <h4>Définition détaillée</h4>
+        <p>« Formelle » signifie que la spécification s'appuie sur un langage à <b>sémantique mathématique bien définie</b>,
+        lisible et traitable par une machine. Cela autorise le <b>raisonnement automatisé</b> : un moteur (HermiT, Pellet,
+        ELK) peut déduire des connaissances implicites (sous-classage, cohérence, équivalence) à partir des faits déclarés.</p>
+        <h4>Exemple RDF/OWL</h4>
+        <pre><span class="u">ex:prerequisDe</span> <span class="k">a owl:TransitiveProperty</span> .
+<span class="u">ex:Module</span> <span class="k">owl:disjointWith</span> <span class="u">ex:Formateur</span> .
+
+<span class="u">ex:FormationCertifiante</span> <span class="k">owl:equivalentClass</span> [
+   <span class="k">a owl:Restriction</span> ;
+   <span class="p">owl:onProperty</span> <span class="u">ex:delivre</span> ;
+   <span class="p">owl:someValuesFrom</span> <span class="u">ex:Certificat</span>
+] .</pre>
+        <div class="infer"><b>Inférence :</b> si <code>ModuleA</code> prérequiert <code>ModuleB</code> et
+        <code>ModuleB</code> prérequiert <code>ModuleC</code>, le reasoner déduit que
+        <code>ModuleA</code> prérequiert <code>ModuleC</code>. De plus, un individu déclaré à la fois
+        <code>Module</code> et <code>Formateur</code> rend l'ontologie <i>incohérente</i>.</div>
+        <h4>Comparaison modèle classique</h4>
+        <ul>
+          <li><b>SQL :</b> contraintes d'intégrité (clés étrangères, <code>CHECK</code>), <b>hypothèse du monde fermé</b> — ce qui n'est pas stocké est faux.</li>
+          <li><b>OWL :</b> <b>monde ouvert</b> et raisonnement <b>monotone</b> — ajouter des faits n'invalide pas les déductions précédentes.</li>
+          <li><b>Piège :</b> les domaines/ranges en RDFS/OWL ne « valident » pas au sens SQL : ils <i>infèrent</i> des types. Pour la validation stricte, on utilise <b>SHACL</b> séparément.</li>
+        </ul>
+        <h4>Implications organisationnelles</h4>
+        <div class="pillrow">
+          <span class="pill">Vérification de cohérence</span>
+          <span class="pill">Déduction de connaissances</span>
+          <span class="pill">Choix d'expressivité (OWL-DL/RL/QL)</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- 3 EXPLICITE -->
+    <details class="card" data-tags="explicite hypothèses cardinalité owl:qualifiedcardinality contraintes">
+      <summary>
+        <span class="badge" style="background:var(--term3)">3</span>
+        <div><h3>Explicite</h3><div class="role">Hypothèses révélées</div></div>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="body">
+        <h4>Définition détaillée</h4>
+        <p>« Explicite » exige que les <b>types de concepts utilisés et les contraintes de leur usage soient énoncés
+        ouvertement</b>, sans s'appuyer sur des conventions tacites. Les hypothèses enfouies dans la tête des experts
+        du domaine (ex. « toute session a un organisme responsable », « une compétence est validée par au plus une
+        évaluation ») doivent être rendues visibles dans le modèle.</p>
+        <h4>Exemple RDF/OWL</h4>
+        <pre><span class="u">ex:SessionFormation</span> <span class="k">owl:subClassOf</span> [
+   <span class="k">a owl:Restriction</span> ;
+   <span class="p">owl:onProperty</span> <span class="u">ex:organismeResponsable</span> ;
+   <span class="p">owl:qualifiedCardinality</span> "1"^^xsd:nonNegativeInteger ;
+   <span class="p">owl:onClass</span> <span class="u">ex:Organisme</span>
+] .
+
+<span class="u">ex:Competence</span> <span class="p">rdfs:comment</span>
+   "Capacité observable évaluée selon un référentiel."@fr .</pre>
+        <div class="infer"><b>Lecture :</b> l'hypothèse métier « une session a exactement un organisme responsable »
+        n'est plus implicite — elle est codée comme axiome, vérifiable par le reasoner.</div>
+        <h4>Comparaison modèle classique</h4>
+        <ul>
+          <li><b>Diagramme ER :</b> les règles métier vivent souvent dans des documents annexes, du code applicatif ou la tête des développeurs.</li>
+          <li><b>SQL :</b> <code>NOT NULL</code> / <code>FOREIGN KEY</code> expriment des contraintes de structure, rarement le sens sémantique (ex. « qu'est-ce qu'une compétence »).</li>
+          <li><b>Ontologie :</b> la définition <i>et</i> les contraintes d'usage cohabitencent dans l'artefact.</li>
+        </ul>
+        <h4>Implications organisationnelles</h4>
+        <div class="pillrow">
+          <span class="pill">Réduction des malentendus</span>
+          <span class="pill">Alignement sémantique</span>
+          <span class="pill">Auditabilité</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- 4 CONCEPTUALISATION -->
+    <details class="card" data-tags="conceptualisation modèle abstrait domaine indépendant implémentation rdfs">
+      <summary>
+        <span class="badge" style="background:var(--term4)">4</span>
+        <div><h3>Conceptualisation</h3><div class="role">Le modèle abstrait du domaine</div></div>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="body">
+        <h4>Définition détaillée</h4>
+        <p>« Conceptualisation » est un <b>modèle abstrait et simplifié d'un phénomène du monde</b>, obtenu en
+        identifiant les <b>concepts pertinents</b> et les relations entre eux, pour un but donné. Ce n'est pas une
+        carte conceptuelle ni un simple thesaurus : c'est le choix délibéré de ce qui existe dans le domaine
+        (entités, propriétés, contraintes) et de la manière de le décrire.</p>
+        <h4>Exemple RDF/OWL</h4>
+        <pre><span class="u">ex:Competence</span>  <span class="k">a owl:Class</span> .
+<span class="u">ex:Module</span>       <span class="k">a owl:Class</span> .
+<span class="u">ex:Apprenant</span>   <span class="k">a owl:Class</span> .
+<span class="u">ex:valide</span>      <span class="k">a owl:ObjectProperty</span> ;
+                <span class="p">rdfs:domain</span> <span class="u">ex:Module</span> ;
+                <span class="p">rdfs:range</span>  <span class="u">ex:Competence</span> .
+<span class="u">ex:acquis</span>       <span class="k">a owl:DatatypeProperty</span> .</pre>
+        <div class="infer"><b>Lecture :</b> le domaine « formation » est conceptualisé comme des Modules qui
+        <code>valident</code> des Compétences, suivis par des Apprenants — abstraction indépendante de toute base
+        de données ou API.</div>
+        <h4>Comparaison modèle classique</h4>
+        <ul>
+          <li><b>Schéma relationnel :</b> entrelace niveau conceptuel et physique (tables, colonnes, clés, index) — lié à une implémentation.</li>
+          <li><b>UML :</b> proche conceptuellement, mais souvent orienté objet/logiciel et non pensé pour l'interopérabilité sémantique.</li>
+          <li><b>Ontologie :</b> décrit le domaine de façon <i>indépendante de l'implémentation</i>, pour pouvoir être partagée entre systèmes hétérogènes.</li>
+        </ul>
+        <h4>Implications organisationnelles</h4>
+        <div class="pillrow">
+          <span class="pill">Modélisation dirigée par le domaine</span>
+          <span class="pill">Portabilité inter-systèmes</span>
+          <span class="pill">Base pour un graphe de connaissances</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- 5 PARTAGÉE -->
+    <details class="card" data-tags="partagée consensus communauté gouvernance uri rdfs:label skos esco schema.org">
+      <summary>
+        <span class="badge" style="background:var(--term5)">5</span>
+        <div><h3>Partagée</h3><div class="role">Consensus &amp; gouvernance</div></div>
+        <span class="chev">▸</span>
+      </summary>
+      <div class="body">
+        <h4>Définition détaillée</h4>
+        <p>« Partagée » exprime que l'ontologie capture une <b>connaissance consensuelle acceptée par une communauté</b>,
+        et non l'œuvre privée d'un individu. Ce n'est pas unanime à l'échelle mondiale : c'est un accord au sein d'un
+        groupe d'usage, assorti d'une <b>gouvernance</b> (versioning, stratégie d'URI, maintien, questions de
+        compétence) et d'un périmètre clair.</p>
+        <h4>Exemple RDF/OWL</h4>
+        <pre><span class="c"># URIs stables, pérennes, HTTP-déréférençables</span>
+<span class="u">&lt;https://exemple.fr/onto/v2/Formation&gt;</span>
+   <span class="p">rdfs:label</span> "Formation"@fr , "Course"@en ;
+   <span class="p">owl:versionIRI</span> &lt;https://exemple.fr/onto/2.1/Formation&gt; .
+
+<span class="c"># Réutilisation d'un vocabulaire communautaire pour les compétences</span>
+<span class="u">ex:Competence</span> <span class="p">owl:equivalentClass</span> <span class="u">esco:Skill</span> .
+
+<span class="c"># Alignement (SKOS) pour fédérer plusieurs référentiels</span>
+<span class="u">ex:Competence</span> <span class="p">skos:exactMatch</span> &lt;https://schema.org/definedTerm&gt; .</pre>
+        <div class="infer"><b>Lecture :</b> la communauté s'entend sur des identifiants pérennes, des labels
+        multilingues et des alignements avec des référentiels existants (ESCO de la Commission européenne,
+        schema.org) pour garantir l'interopérabilité sémantique.</div>
+        <h4>Comparaison modèle classique</h4>
+        <ul>
+          <li><b>Schéma SQL :</b> généralement propriétaire à une application, enfermé dans un silo ; pas pensé pour la réutilisation externe.</li>
+          <li><b>API/contrats :</b> accord technique entre systèmes, rarement accord <i>sémantique</i> sur le sens des données.</li>
+          <li><b>Ontologie :</b> conçue dès le départ pour être publiée, réutilisée et alignée entre organisations.</li>
+        </ul>
+        <h4>Implications organisationnelles</h4>
+        <div class="pillrow">
+          <span class="pill">Gouvernance des données</span>
+          <span class="pill">Interopérabilité sémantique</span>
+          <span class="pill">Stratégie d'URI &amp; versioning</span>
+          <span class="pill">Alignement de référentiels</span>
+        </div>
+      </div>
+    </details>
+
+  </div>
+
+  <h2 class="section"><span class="bar"></span>Synthèse</h2>
+  <div class="synth">
+    <p>Les cinq termes ne sont pas indépendants : ils forment un <b>cadre cohérent</b> où chacun contraint une dimension
+    différente du passage de la connaissance humaine à un artefact exploitable.</p>
+    <ul>
+      <li><b>Conceptualisation</b> fixe le <i>quoi</i> — le modèle abstrait du domaine (entités, relations, but).</li>
+      <li><b>Spécification</b> fixe le <i>comment</i> — l'artefact encodé qui rend ce modèle communicable.</li>
+      <li><b>Explicite</b> contraint la <i>transparence</i> — pas d'hypothèse tacite.</li>
+      <li><b>Formelle</b> contraint la <i>traitabilité machine</i> — sémantique logique et inférence.</li>
+      <li><b>Partagée</b> contraint la <i>gouvernance</i> — consensus d'une communauté, pérennité, interopérabilité.</li>
+    </ul>
+    <p>Ainsi, un simple dictionnaire de termes est <i>explicite</i> mais non <i>formel</i> ni réellement <i>spécifié</i> ;
+    un schéma SQL est <i>formel</i> et <i>spécifié</i> mais sa <i>conceptualisation</i> reste mêlée à l'implémentation
+    et rarement <i>partagée</i> au-delà de l'application. L'ontologie vise à réunir les cinq propriétés simultanément,
+    ce qui en fait le socle typique d'un <b>graphe de connaissances</b> et de l'<b>ingénierie des connaissances</b> moderne.</p>
+  </div>
+
+  <footer>
+    <b>Sources.</b>
+    Studer, Benjamins &amp; Fensel (1998), <i>Knowledge Engineering: Principles and Methods</i>, Data &amp; Knowledge Engineering, 25(1-2), 161-197 —
+    <a href="https://iccl.inf.tu-dresden.de/w/images/0/09/Lecture-12.pdf" target="_blank">TU Dresden, cours Ontologies</a>.
+    Gruber (1993), <i>Toward Principles for the Design of Ontologies Used for Knowledge Sharing</i> —
+    <a href="http://www-ksl.stanford.edu/kst/what-is-an-ontology.html" target="_blank">Stanford KSL</a> ;
+    <a href="https://tomgruber.org/writing/definition-of-ontology.pdf" target="_blank">Tom Gruber — Definition of Ontology</a>.
+    Synthèse définitionnelle —
+    <a href="https://iaoa.org/isc2012/docs/Guarino2009_What_is_an_Ontology.pdf" target="_blank">Guarino, Oberle &amp; Staab (2009), IAOA</a> ;
+    <a href="https://www.ncbi.nlm.nih.gov/books/NBK584339/" target="_blank">NCBI — Understanding Ontologies</a> ;
+    <a href="https://fr.wikipedia.org/wiki/Ontologie_(informatique)" target="_blank">Wikipédia — Ontologie (informatique)</a>.
+    Exemples RDF/OWL rédigés en Turtle pour un domaine de formation/compétences.
+  </footer>
+
+</div>
+
+<script>
+  // Filtrage des fiches
+  const search = document.getElementById('search');
+  const cards = [...document.querySelectorAll('#cards .card')];
+  search.addEventListener('input', e=>{
+    const q = e.target.value.toLowerCase().trim();
+    cards.forEach(c=>{
+      const hit = !q || c.dataset.tags.toLowerCase().includes(q) ||
+                  c.textContent.toLowerCase().includes(q);
+      c.classList.toggle('hide', !hit);
+    });
+  });
+
+  // Afficher/masquer tous les exemples de code
+  const codeToggle = document.getElementById('codeToggle');
+  let codeAll = false;
+  codeToggle.addEventListener('click', ()=>{
+    codeAll = !codeAll;
+    codeToggle.classList.toggle('active', codeAll);
+    codeToggle.textContent = codeAll ? 'Masquer les exemples RDF/OWL' : 'Afficher les exemples RDF/OWL';
+    cards.forEach(c=> c.open = codeAll ? true : (c.dataset.initopen||false));
+  });
+</script>
+</body>
+</html>
